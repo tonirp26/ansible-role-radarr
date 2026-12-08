@@ -307,3 +307,15 @@ radarr_quality_profiles_anime:
 # Language applied to every profile in radarr_quality_profiles_common.
 # It must match a Radarr language name.
 radarr_common_language: "Original"
+
+# Read the Radarr API key from OpenBao (KV v2) instead of using the one
+# Radarr generates. The secret must already exist in OpenBao.
+# This is used for connecting different apps like Sonarr and Radarr with your
+# download client or with Seerr automatically.
+radarr_enable_secret_manager: false
+radarr_openbao_addr: "{{ lookup('ansible.builtin.env', 'BAO_ADDR') | default('http://127.0.0.1:8200', true) }}"
+radarr_openbao_token: "{{ lookup('ansible.builtin.env', 'BAO_TOKEN') }}"
+radarr_openbao_validate_certs: true
+radarr_openbao_kv_mount: "secret"
+radarr_openbao_secret_path: "radarr"
+radarr_openbao_api_key_field: "api_key"
