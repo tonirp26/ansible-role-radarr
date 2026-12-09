@@ -53,6 +53,18 @@ radarr_auth_config:
 Radarr block that establishes the login form and sets the previously defined user and password. If you want to redefine this block in your playbook, remember that only your variable will be used instead of this one, so variables that are not added will not be used.
 
 ```yaml
+radarr_enable_secret_manager: false
+radarr_openbao_addr: "{{ lookup('ansible.builtin.env', 'BAO_ADDR') | default('http://127.0.0.1:8200', true) }}"
+radarr_openbao_token: "{{ lookup('ansible.builtin.env', 'BAO_TOKEN') }}"
+radarr_openbao_validate_certs: true
+radarr_openbao_kv_mount: "secret"
+radarr_openbao_secret_path: "radarr"
+radarr_openbao_api_key_field: "api_key"
+```
+
+When `radarr_enable_secret_manager` is true, the role reads the Radarr API key from OpenBao (KV v2 secret `<mount>/<path>`, field `api_key`) from the Ansible controller, writes it into `/var/lib/radarr/config.xml` and restarts Radarr only if the key changed. The key must be 32 lowercase hexadecimal characters (`openssl rand -hex 16`). By default the address and token are taken from the `BAO_ADDR` and `BAO_TOKEN` environment variables of the controller.
+
+```yaml
   radarr_anime_profile: false
 ```
 
