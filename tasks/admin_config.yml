@@ -23,6 +23,7 @@
       X-Api-Key: "{{ radarr_api_key }}"
     status_code: 200
   register: _radarr_host_config
+  no_log: true
 
 - name: Ensure admin user is present and set Forms autentication.
   vars:
@@ -36,4 +37,5 @@
     body_format: json
     body: "{{ _radarr_desired_host_config }}"
     status_code: 202
+  no_log: true
   when: _radarr_desired_host_config != _radarr_host_config.json
