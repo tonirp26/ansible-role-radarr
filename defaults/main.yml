@@ -189,6 +189,10 @@ radarr_naming_scheme:
   standardMovieFormat: "{{ radarr_desired_movie_format }}"
   movieFolderFormat: "{Movie CleanTitle} ({Release Year}) {tmdb-{TmdbId}}"
 
+# Variables for root folder, using TRaSH folder structure.
+radarr_desired_root_folder:
+  path: "/data/media/movies"
+
 # Variables for advanced configuration in Radarr media management
 radarr_media_management:
   enableMediaInfo: true # True by default
@@ -319,3 +323,18 @@ radarr_quality_profiles_anime:
 # Language applied to every profile in radarr_quality_profiles_common.
 # It must match a Radarr language name.
 radarr_common_language: "Original"
+
+# qBittorrent download client.
+# When enabled, the role keeps only this download client in Radarr: any other
+# download client is removed. When disabled, every download client is removed.
+radarr_qbittorrent_enabled: false
+radarr_qbittorrent_name: "qBittorrent"
+radarr_qbittorrent_host: "localhost"
+radarr_qbittorrent_port: 8090
+radarr_qbittorrent_use_ssl: false
+radarr_qbittorrent_username: "admin"
+radarr_qbittorrent_password: "password"
+radarr_qbittorrent_category: "movies"
+# Radarr does not return the stored password, so a password change is only
+# applied when this is true.
+radarr_qbittorrent_force_update: false

@@ -1,0 +1,107 @@
+---
+- name: Get current download clients.
+  ansible.builtin.uri:
+    url: "http://localhost:7878/api/v3/downloadclient"
+    method: GET
+    headers:
+      X-Api-Key: "{{ radarr_api_key }}"
+    status_code: 200
+  register: _radarr_download_clients
+
+- name: Remove download clients that are not defined in the role.
+  ansible.builtin.uri:
+    url: "http://localhost:7878/api/v3/downloadclient/{{ item.id }}"
+    method: DELETE
+    headers:
+      X-Api-Key: "{{ radarr_api_key }}"
+    status_code: [200, 202, 204]
+  changed_when: true
+  loop: "{{ _radarr_download_clients.json }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: >-
+    not (radarr_qbittorrent_enabled | bool)
+    or item.name != radarr_qbittorrent_name
+    or item.implementation != 'QBittorrent'
+
+- name: Get download client schema.
+  ansible.builtin.uri:
+    url: "http://localhost:7878/api/v3/downloadclient/schema"
+    method: GET
+    headers:
+      X-Api-Key: "{{ radarr_api_key }}"
+    status_code: 200
+  register: _radarr_download_client_schema
+  when: radarr_qbittorrent_enabled | bool
+
+- name: Select the qBittorrent schema and the existing qBittorrent client.
+  ansible.builtin.set_fact:
+    _radarr_qbittorrent_schema: >-
+      {{ _radarr_download_client_schema.json | selectattr('implementation', 'equalto', 'QBittorrent') | first | default({}) }}
+    _radarr_qbittorrent_existing: >-
+      {{
+        _radarr_download_clients.json
+        | selectattr('name', 'equalto', radarr_qbittorrent_name)
+        | selectattr('implementation', 'equalto', 'QBittorrent')
+        | first | default({})
+      }}
+  when: radarr_qbittorrent_enabled | bool
+
+# The existing client is the base when present, so settings the role does not
+# manage keep the values set in Radarr; otherwise the schema provides them.
+- name: Build the qBittorrent download client payload.
+  ansible.builtin.set_fact:
+    _radarr_qbittorrent_payload: "{{ lookup('ansible.builtin.template', role_path ~ '/templates/download_client.json.j2') | from_json }}"
+  vars:
+    _download_client_base: "{{ _radarr_qbittorrent_existing if _radarr_qbittorrent_existing else _radarr_qbittorrent_schema }}"
+  when: radarr_qbittorrent_enabled | bool
+  no_log: true
+
+- name: Update the existing qBittorrent download client.
+  vars:
+    _desired_fields: >-
+      {{
+        _radarr_qbittorrent_payload.fields
+        | selectattr('value', 'defined') | rejectattr('name', 'equalto', 'password')
+        | items2dict(key_name='name', value_name='value')
+      }}
+    _existing_fields: >-
+      {{
+        _radarr_qbittorrent_existing.fields
+        | selectattr('value', 'defined') | rejectattr('name', 'equalto', 'password')
+        | items2dict(key_name='name', value_name='value')
+      }}
+  ansible.builtin.uri:
+    url: "http://localhost:7878/api/v3/downloadclient/{{ _radarr_qbittorrent_existing.id }}"
+    method: PUT
+    headers:
+      X-Api-Key: "{{ radarr_api_key }}"
+      Content-Type: "application/json"
+    body_format: json
+    body: "{{ _radarr_qbittorrent_payload }}"
+    status_code: [200, 202]
+  changed_when: true
+  no_log: true
+  when:
+    - radarr_qbittorrent_enabled | bool
+    - _radarr_qbittorrent_existing | length > 0
+    - >-
+      radarr_qbittorrent_force_update | bool
+      or not (_radarr_qbittorrent_existing.enable | bool)
+      or _desired_fields != _existing_fields
+
+- name: Add the qBittorrent download client.
+  ansible.builtin.uri:
+    url: "http://localhost:7878/api/v3/downloadclient"
+    method: POST
+    headers:
+      X-Api-Key: "{{ radarr_api_key }}"
+      Content-Type: "application/json"
+    body_format: json
+    body: "{{ _radarr_qbittorrent_payload }}"
+    status_code: [200, 201, 202]
+  changed_when: true
+  no_log: true
+  when:
+    - radarr_qbittorrent_enabled | bool
+    - _radarr_qbittorrent_existing | length == 0

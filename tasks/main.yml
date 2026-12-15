@@ -20,3 +20,6 @@
 
 - name: Ensure quality profiles are present.
   ansible.builtin.import_tasks: quality_profile.yml
+
+- name: Ensure the qBittorrent download client is configured.
+  ansible.builtin.import_tasks: download_client.yml

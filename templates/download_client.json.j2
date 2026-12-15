@@ -1,0 +1,26 @@
+{% set desired_fields = {
+     'host': radarr_qbittorrent_host,
+     'port': radarr_qbittorrent_port | int,
+     'useSsl': radarr_qbittorrent_use_ssl | bool,
+     'username': radarr_qbittorrent_username,
+     'password': radarr_qbittorrent_password,
+     'movieCategory': radarr_qbittorrent_category
+   } %}
+{% set fields = namespace(list=[]) %}
+{% for field in _download_client_base.fields %}
+{%   if field.name in desired_fields %}
+{%     set fields.list = fields.list + [field | combine({'value': desired_fields[field.name]})] %}
+{%   else %}
+{%     set fields.list = fields.list + [field] %}
+{%   endif %}
+{% endfor %}
+{{
+  _download_client_base
+  | dict2items | rejectattr('key', 'equalto', 'presets') | items2dict
+  | combine({
+      'name': radarr_qbittorrent_name,
+      'enable': true,
+      'fields': fields.list
+    })
+  | to_json
+}}
