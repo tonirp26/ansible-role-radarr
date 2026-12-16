@@ -1,0 +1,35 @@
+---
+# Radarr default quality definition sizes (MB per minute), copied from
+# Qualities not set by the selected size profile are reset to these values.
+# A null maxSize/preferredSize means unlimited.
+_radarr_quality_size_defaults:
+  Unknown: {minSize: 0, maxSize: 100, preferredSize: 95}
+  WORKPRINT: {minSize: 0, maxSize: 100, preferredSize: 95}
+  CAM: {minSize: 0, maxSize: 100, preferredSize: 95}
+  TELESYNC: {minSize: 0, maxSize: 100, preferredSize: 95}
+  TELECINE: {minSize: 0, maxSize: 100, preferredSize: 95}
+  REGIONAL: {minSize: 0, maxSize: 100, preferredSize: 95}
+  DVDSCR: {minSize: 0, maxSize: 100, preferredSize: 95}
+  SDTV: {minSize: 0, maxSize: 100, preferredSize: 95}
+  DVD: {minSize: 0, maxSize: 100, preferredSize: 95}
+  DVD-R: {minSize: 0, maxSize: 100, preferredSize: 95}
+  WEBDL-480p: {minSize: 0, maxSize: 100, preferredSize: 95}
+  WEBRip-480p: {minSize: 0, maxSize: 100, preferredSize: 95}
+  Bluray-480p: {minSize: 0, maxSize: 100, preferredSize: 95}
+  Bluray-576p: {minSize: 0, maxSize: 100, preferredSize: 95}
+  HDTV-720p: {minSize: 0, maxSize: 100, preferredSize: 95}
+  WEBDL-720p: {minSize: 0, maxSize: 100, preferredSize: 95}
+  WEBRip-720p: {minSize: 0, maxSize: 100, preferredSize: 95}
+  Bluray-720p: {minSize: 0, maxSize: 100, preferredSize: 95}
+  HDTV-1080p: {minSize: 0, maxSize: 100, preferredSize: 95}
+  WEBDL-1080p: {minSize: 0, maxSize: 100, preferredSize: 95}
+  WEBRip-1080p: {minSize: 0, maxSize: 100, preferredSize: 95}
+  Bluray-1080p: {minSize: 0, maxSize: null, preferredSize: null}
+  Remux-1080p: {minSize: 0, maxSize: null, preferredSize: null}
+  HDTV-2160p: {minSize: 0, maxSize: null, preferredSize: null}
+  WEBDL-2160p: {minSize: 0, maxSize: null, preferredSize: null}
+  WEBRip-2160p: {minSize: 0, maxSize: null, preferredSize: null}
+  Bluray-2160p: {minSize: 0, maxSize: null, preferredSize: null}
+  Remux-2160p: {minSize: 0, maxSize: null, preferredSize: null}
+  BR-DISK: {minSize: 0, maxSize: null, preferredSize: null}
+  Raw-HD: {minSize: 0, maxSize: null, preferredSize: null}
