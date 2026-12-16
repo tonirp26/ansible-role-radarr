@@ -1,0 +1,21 @@
+{# Build the Radarr API payload for a custom format from its TRaSH definition.
+   TRaSH stores each specification's fields as a mapping, while Radarr expects
+   a list of {name, value} objects. #}
+{% set specifications = namespace(list=[]) %}
+{% for spec in _custom_format.specifications %}
+{%   set specifications.list = specifications.list + [{
+       'name': spec.name,
+       'implementation': spec.implementation,
+       'negate': spec.negate | default(false) | bool,
+       'required': spec.required | default(false) | bool,
+       'fields': spec.fields | dict2items(key_name='name', value_name='value')
+     }] %}
+{% endfor %}
+{{
+  {
+    'name': _custom_format.name,
+    'includeCustomFormatWhenRenaming': _custom_format.includeCustomFormatWhenRenaming | default(false) | bool,
+    'specifications': specifications.list
+  }
+  | to_json
+}}

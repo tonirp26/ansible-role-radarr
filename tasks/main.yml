@@ -15,7 +15,7 @@
 - name: Configure naming scheme (Default TRaSH).
   ansible.builtin.import_tasks: naming_scheme.yml
 
-- name: Ensure required custom foramts exists.
+- name: Ensure required custom formats exist.
   ansible.builtin.import_tasks: custom_format.yml
 
 - name: Ensure quality profiles are present.
