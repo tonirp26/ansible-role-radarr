@@ -23,3 +23,6 @@
 
 - name: Ensure the qBittorrent download client is configured.
   ansible.builtin.import_tasks: download_client.yml
+
+- name: Ensure the remote path mappings are configured.
+  ansible.builtin.import_tasks: remote_path_mapping.yml

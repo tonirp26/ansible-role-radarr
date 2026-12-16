@@ -4,10 +4,20 @@
 
   vars:
     radarr_anime_profile: true
+    radarr_remote_path_mappings:
+      - host: "192.168.0.100"
+        remote_path: "/data/torrents/movies/"
+        local_path: "/mnt/data/torrents/movies/"
 
   pre_tasks:
     - name: Update apt cache.
       apt: update_cache=true cache_valid_time=600
+
+    - name: Create the local path used by the remote path mapping.
+      ansible.builtin.file:
+        path: /mnt/data/torrents/movies
+        state: directory
+        mode: "0755"
 
   roles:
     - role: ansible-role-radarr

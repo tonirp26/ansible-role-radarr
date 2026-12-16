@@ -338,3 +338,8 @@ radarr_qbittorrent_category: "movies"
 # Radarr does not return the stored password, so a password change is only
 # applied when this is true.
 radarr_qbittorrent_force_update: false
+
+# Remote path mappings. The role keeps only the mappings defined here: any
+# other mapping in Radarr is removed, and an empty list removes them all.
+# Each local_path must already exist on the Radarr host.
+radarr_remote_path_mappings: []
