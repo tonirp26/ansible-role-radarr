@@ -1,5 +1,5 @@
 ---
-# Radarr default quality definition sizes (MB per minute), copied from
+# Radarr default quality definition sizes (MB per minute)
 # Qualities not set by the selected size profile are reset to these values.
 # A null maxSize/preferredSize means unlimited.
 _radarr_quality_size_defaults:

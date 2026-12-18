@@ -6,7 +6,7 @@ galaxy_info:
   author: tonirp26
   description: Radarr installation for Linux.
   company: none.
-  license: ""
+  license: "MIT"
   min_ansible_version: "2.10"
   platforms:
     - name: Debian
