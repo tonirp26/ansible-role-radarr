@@ -12,7 +12,7 @@
   ansible.builtin.set_fact:
     radarr_quality_sizes: >-
       {{ radarr_quality_sizes_anime if radarr_anime_profile | bool
-          else radarr_quality_sizes_tv }}
+          else radarr_quality_sizes_movie }}
 
 # Quality definitions cannot be deleted, Radarr always keeps one per quality.
 # Qualities not set by the selected profile are reset to Radarr's defaults.

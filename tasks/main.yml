@@ -1,5 +1,5 @@
 ---
-- name: Insatall Radarr.
+- name: Install Radarr.
   ansible.builtin.import_tasks: radarr_install.yml
 
 - name: Configure secret manager.
