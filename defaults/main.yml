@@ -4,6 +4,16 @@ radarr_repository_path: "/opt/Radarr"
 radarr_version: "6.4.4.10685"
 radarr_systemd_template: radarr.service.j2
 
+# Read the Radarr API key from OpenBao (KV v2) instead of using the one
+# Radarr generates. The secret must already exist in OpenBao.
+radarr_enable_secret_manager: false
+radarr_openbao_addr: "{{ lookup('ansible.builtin.env', 'BAO_ADDR') | default('http://127.0.0.1:8200', true) }}"
+radarr_openbao_token: "{{ lookup('ansible.builtin.env', 'BAO_TOKEN') }}"
+radarr_openbao_validate_certs: true
+radarr_openbao_kv_mount: "secret"
+radarr_openbao_secret_path: "radarr"
+radarr_openbao_api_key_field: "api_key"
+
 # Variable that set the admin username and password.
 radarr_admin_username: "admin"
 radarr_admin_password: "password"
@@ -16,11 +26,11 @@ radarr_auth_config:
   password: "{{ radarr_admin_password }}"
   passwordConfirmation: "{{ radarr_admin_password }}"
 
-# Variable for set TV Series or Anime profile.
+# Variable for set Movie or Anime profile.
 radarr_anime_profile: false
 
-# Default TRaSH varaibles for Radarr TV series profile.
-radarr_quality_sizes_tv:
+# Default TRaSH variables for Radarr movie profile.
+radarr_quality_sizes_movie:
   HDTV-720p:
     minSize: 17.1
     maxSize: 2000
@@ -177,6 +187,10 @@ radarr_naming_scheme:
   standardMovieFormat: "{{ radarr_desired_movie_format }}"
   movieFolderFormat: "{Movie CleanTitle} ({Release Year}) {tmdb-{TmdbId}}"
 
+# Variables for root folder, using TRaSH folder structure.
+radarr_desired_root_folder:
+  path: "/data/media/movies"
+
 # Variables for advanced configuration in Radarr media management
 radarr_media_management:
   enableMediaInfo: true # True by default
@@ -307,3 +321,23 @@ radarr_quality_profiles_anime:
 # Language applied to every profile in radarr_quality_profiles_common.
 # It must match a Radarr language name.
 radarr_common_language: "Original"
+
+# qBittorrent download client.
+# When enabled, the role keeps only this download client in Radarr: any other
+# download client is removed. When disabled, every download client is removed.
+radarr_qbittorrent_enabled: false
+radarr_qbittorrent_name: "qBittorrent"
+radarr_qbittorrent_host: "localhost"
+radarr_qbittorrent_port: 8090
+radarr_qbittorrent_use_ssl: false
+radarr_qbittorrent_username: "admin"
+radarr_qbittorrent_password: "password"
+radarr_qbittorrent_category: "movies"
+# Radarr does not return the stored password, so a password change is only
+# applied when this is true.
+radarr_qbittorrent_force_update: false
+
+# Remote path mappings. The role keeps only the mappings defined here: any
+# other mapping in Radarr is removed, and an empty list removes them all.
+# Each local_path must already exist on the Radarr host.
+radarr_remote_path_mappings: []

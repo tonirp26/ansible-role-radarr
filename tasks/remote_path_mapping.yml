@@ -1,0 +1,50 @@
+---
+- name: Get current remote path mappings.
+  ansible.builtin.uri:
+    url: "http://localhost:7878/api/v3/remotepathmapping"
+    method: GET
+    headers:
+      X-Api-Key: "{{ radarr_api_key }}"
+    status_code: 200
+  register: _radarr_remote_path_mappings
+
+- name: Remove remote path mappings that are not defined in the role.
+  ansible.builtin.uri:
+    url: "http://localhost:7878/api/v3/remotepathmapping/{{ item.id }}"
+    method: DELETE
+    headers:
+      X-Api-Key: "{{ radarr_api_key }}"
+    status_code: [200, 202, 204]
+  changed_when: true
+  loop: "{{ _radarr_remote_path_mappings.json }}"
+  loop_control:
+    label: "{{ item.host }}: {{ item.remotePath }}"
+  when: >-
+    radarr_remote_path_mappings
+    | selectattr('host', 'equalto', item.host)
+    | selectattr('remote_path', 'equalto', item.remotePath)
+    | list | length == 0
+
+- name: Ensure desired remote path mappings are present.
+  vars:
+    _existing: >-
+      {{
+        _radarr_remote_path_mappings.json
+        | selectattr('host', 'equalto', item.host)
+        | selectattr('remotePath', 'equalto', item.remote_path)
+        | first | default({})
+      }}
+  ansible.builtin.uri:
+    url: "http://localhost:7878/api/v3/remotepathmapping{{ '/' ~ _existing.id if _existing else '' }}"
+    method: "{{ 'PUT' if _existing else 'POST' }}"
+    headers:
+      X-Api-Key: "{{ radarr_api_key }}"
+      Content-Type: "application/json"
+    body_format: json
+    body: "{{ _existing | combine({'host': item.host, 'remotePath': item.remote_path, 'localPath': item.local_path}) }}"
+    status_code: [200, 201, 202]
+  changed_when: true
+  loop: "{{ radarr_remote_path_mappings }}"
+  loop_control:
+    label: "{{ item.host }}: {{ item.remote_path }}"
+  when: not _existing or _existing.localPath != item.local_path

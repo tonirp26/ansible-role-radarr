@@ -43,4 +43,36 @@
     body_format: json
     body: "{{ _radarr_desired_media_management }}"
     status_code: 202
-  when: _radarr_desired_media_management != _radarr_media_management_config
+  when: _radarr_desired_media_management != _radarr_media_management_config.json
+
+- name: Get current root folder.
+  ansible.builtin.uri:
+    url: "http://localhost:7878/api/v3/rootfolder"
+    method: GET
+    headers:
+      X-Api-Key: "{{ radarr_api_key }}"
+    status_code: 200
+  register: _radarr_root_folder
+
+- name: Ensure desired root folder directory is present.
+  ansible.builtin.file:
+    path: "{{ radarr_desired_root_folder.path }}"
+    state: directory
+    owner: radarr
+    group: radarr
+    mode: "0755"
+
+- name: Ensure desired root folder is present.
+  ansible.builtin.uri:
+    url: "http://localhost:7878/api/v3/rootfolder"
+    method: POST
+    headers:
+      X-Api-Key: "{{ radarr_api_key }}"
+      Content-Type: "application/json"
+    body_format: json
+    body: "{{ radarr_desired_root_folder }}"
+    status_code: 201
+  changed_when: true
+  when: >-
+    (radarr_desired_root_folder.path | regex_replace('/+$', ''))
+    not in (_radarr_root_folder.json | map(attribute='path') | map('regex_replace', '/+$', '') | list)
